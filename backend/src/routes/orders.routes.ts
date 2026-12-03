@@ -3,6 +3,13 @@ import prisma from "../lib/prisma.js";
 
 const router = Router();
 
+const ALLOWED_PAYMENT_METHODS = [
+  "CARD",
+  "BANK_TRANSFER",
+  "CASH_ON_DELIVERY",
+  "PAYMENT_LINK",
+];
+
 router.get("/picking-list", async (req, res) => {
   try {
     const allOrders = await prisma.order.findMany({
@@ -31,14 +38,14 @@ router.get("/picking-list", async (req, res) => {
 
     const pendingIds = pendingOrders.map(o => o.id);
     await prisma.order.updateMany({
-      where: { 
-        id: { in: pendingIds } 
+      where: {
+        id: { in: pendingIds }
       },
       data: { status: "PROCESSING" as any }
     });
 
     const productSummary: { [key: string]: { name: string; quantity: number } } = {};
-    
+
     pendingOrders.forEach(order => {
       order.items.forEach(item => {
         const prodName = item.product?.name || `Producto #${item.productId}`;
@@ -54,7 +61,7 @@ router.get("/picking-list", async (req, res) => {
       <html lang="es">
       <head>
         <meta charset="UTF-8">
-        <title>Lista de Preparación - Tekiti</title>
+        <title>Lista de Preparación - Costa Azul</title>
         <style>
           body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
           h1 { color: #111; border-bottom: 2px solid #333; padding-bottom: 5px; }
@@ -71,7 +78,7 @@ router.get("/picking-list", async (req, res) => {
           <button onclick="window.print()" style="padding: 10px 20px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">🖨️ Guardar como PDF / Imprimir</button>
         </div>
 
-        <h1>📦 Lista de Preparación (Picking List) - Tekiti</h1>
+        <h1>📦 Lista de Preparación (Picking List) - Costa Azul</h1>
         <div class="meta">
           <p><strong>Fecha de generación:</strong> ${new Date().toLocaleString()}</p>
           <p><strong>Total de pedidos procesados:</strong> ${pendingOrders.length}</p>
@@ -140,7 +147,7 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ success: false, message: "El pedido debe contener al menos un producto" });
     }
 
-    if (!["CARD", "BANK_TRANSFER"].includes(paymentMethod)) {
+    if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
       return res.status(400).json({ success: false, message: "Método de pago no válido" });
     }
 
@@ -193,7 +200,7 @@ router.post("/", async (req, res) => {
 
     const shippingCost = subtotal >= 100 ? 0 : 7.5;
     const total = subtotal + shippingCost;
-    const orderNumber = `TK-${Date.now()}`;
+    const orderNumber = `CA-${Date.now()}`;
 
     const order = await prisma.$transaction(async (tx) => {
       const newOrder = await tx.order.create({
@@ -349,23 +356,23 @@ router.patch("/:id/status", async (req, res) => {
 
         await tx.order.update({
           where: { id: orderId },
-          data: { 
+          data: {
             status: status as any,
             returnReason: status === "RETURNED" ? (returnReason || null) : undefined
           },
         });
       });
-    } 
+    }
     else if (status === "PAID") {
       await prisma.order.update({
         where: { id: orderId },
         data: { paymentStatus: "PAID" },
       });
-    } 
+    }
     else {
       await prisma.order.update({
         where: { id: orderId },
-        data: { 
+        data: {
           status: status as any,
           returnReason: status === "RETURNED" ? (returnReason || null) : undefined
         },
@@ -378,6 +385,6 @@ router.patch("/:id/status", async (req, res) => {
     console.error("❌ Error al actualizar estado:", error);
     res.status(500).json({ success: false, message: error.message || "Error interno." });
   }
-}); //archivo nuevo
+});
 
 export default router;
