@@ -16,8 +16,10 @@ enum OrderStatus {
 }
 
 enum PaymentMethod {
-  CARD
   BANK_TRANSFER
+  CASH_ON_DELIVERY
+  PAYMENT_LINK
+  CARD
 }
 
 enum PaymentStatus {
