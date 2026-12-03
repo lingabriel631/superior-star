@@ -472,7 +472,7 @@ const pageTitle = "Checkout | Costa Azul";
         transfer:
           "Realiza la transferencia a la siguiente cuenta y envía tu comprobante por WhatsApp indicando tu número de pedido:",
         cod:
-          "Al confirmar tu pedido coordinaremos la entrega a tu dirección y realizarás el pago al momento de recibirlo.",
+          "Pagarás al recibir tu pedido en la dirección indicada. Te contactaremos por teléfono o WhatsApp para coordinar la entrega antes del envío.",
         payment_link:
           "Al confirmar tu pedido te enviaremos tu link de pago por WhatsApp o correo electrónico para completar la transacción.",
       };
@@ -481,7 +481,7 @@ const pageTitle = "Checkout | Costa Azul";
         transfer:
           "Gracias por comprar en Costa Azul. Realiza tu transferencia con los siguientes datos y envíanos el comprobante por WhatsApp.",
         cod:
-          "Gracias por comprar en Costa Azul. Coordinaremos tu envío y el pago contra entrega.",
+          "Gracias por comprar en Costa Azul. Tu pedido quedó registrado para pago contra entrega; coordinaremos la entrega contigo.",
         payment_link:
           "Gracias por comprar en Costa Azul. Pronto te compartiremos tu link de pago.",
       };
@@ -557,8 +557,11 @@ const pageTitle = "Checkout | Costa Azul";
           ];
         } else {
           messageLines = [
-            `¡Hola Costa Azul! Acabo de confirmar mi pedido *${orderCode}* (Pago contra entrega) por ${totalText}.`,
-            `Mi nombre es ${customerName}.`,
+            `¡Hola Costa Azul! Acabo de confirmar mi pedido *${orderCode}* con *Pago contra entrega*.`,
+            `• Nombre: ${customerName}`,
+            `• Teléfono: ${customerPhone}`,
+            `• Ciudad / Depto: ${city}, ${department}`,
+            `• Total a pagar al recibir: ${totalText}`,
           ];
         }
 
